@@ -10,7 +10,7 @@ sslyze의 JSON 결과에는 `name`(IANA)과 `openssl_name`(축약)이 모두 들
 
 ## 요구사항
 
-- [sslyze](https://github.com/nabla-c0d3/sslyze) (`pipx install sslyze`)
+- [sslyze](https://github.com/nabla-c0d3/sslyze) 7.0.0 이상 (`pipx install sslyze`)
 - jq
 
 ## 사용법
@@ -25,7 +25,7 @@ sslyze-map.sh [--mapping both|iana|openssl] <sslyze 옵션/대상...>
 | `--mapping openssl` | OpenSSL 축약 표기만 출력 |
 | `--mapping iana` | IANA 표기만 출력 |
 
-`--mapping` 외의 인자는 sslyze로 그대로 전달된다. 버전 플래그를 하나 이상 지정해야 cipher가 열거되며, `--mozilla_config disable`과 `--json_out -`는 자동으로 붙는다.
+`--mapping` 외의 인자는 sslyze로 그대로 전달된다. 버전 플래그를 하나 이상 지정해야 cipher가 열거되며, `--tls_config disable`과 `--json_out -`는 자동으로 붙는다.
 
 ```bash
 # 전 버전 점검

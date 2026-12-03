@@ -20,7 +20,7 @@ usage() {
 
 --mapping 외의 인자는 sslyze로 그대로 전달된다.
 버전 플래그(--tlsv1_2 등)를 하나 이상 지정해야 cipher가 열거된다.
---mozilla_config disable 과 --json_out - 는 자동으로 붙는다.
+--tls_config disable 과 --json_out - 는 자동으로 붙는다.
 
 예시:
   sslyze-map.sh --mapping openssl --tlsv1_2 --tlsv1_3 www.example.com
@@ -71,7 +71,7 @@ for cmd in sslyze jq; do
   fi
 done
 
-sslyze --mozilla_config disable --json_out - "${args[@]}" | jq -r --arg mapping "$MAPPING" '
+sslyze --tls_config disable --json_out=- "${args[@]}" | jq -r --arg mapping "$MAPPING" '
   def verlabel:
     sub("_cipher_suites$"; "") | ascii_upcase | gsub("_"; ".")
     | sub("^SSL\\."; "SSL ") | sub("^TLS\\."; "TLS ");
