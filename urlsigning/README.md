@@ -53,7 +53,15 @@ python urlsigning.py -m <mode> -r <host> -p <path> -k <key> [options]
 | `--uid` | - | 커스텀 UID (Mode E) |
 | `--uid-type` | `mac` | UID 생성 방식 (mac/random/zero/hostname) |
 | `--sign-order` | `pkt` | Mode A/B/C/D/UTV의 signing string 순서 (k/p/t 조합, 예: kpt) |
+| `--raw-path` | - | 경로를 인코딩하지 않고 입력한 문자열 그대로 서명하고 출력 |
 | `-v, --verbose` | - | 디버그 출력 활성화 |
+
+### 경로 인코딩
+
+기본은 웹 요청과 같은 인코딩된 경로로 서명합니다. 한글 원문(`/새로운영상.mp4`)과 이미 인코딩된 경로(`/%EC%83%88...`)는 같은 결과가 나옵니다.
+
+- 모든 모드가 같은 규칙입니다. 세그먼트별 퍼센트 인코딩(공백 `%20`, `~` 그대로)한 경로를 서명 문자열과 URL에 똑같이 씁니다
+- 영문, 숫자, `-_./`만 있는 경로는 이전과 결과가 같습니다. 이전 동작이 필요하면 `--raw-path`를 씁니다
 
 ### Time/Param Options (Mode C/D/UTV)
 

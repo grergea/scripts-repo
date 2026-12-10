@@ -5,7 +5,7 @@ import time
 import random
 import uuid
 import socket
-from urllib.parse import urlencode, urlparse
+from urllib.parse import quote, unquote, urlencode, urlparse
 
 
 def mask_key(key):
@@ -97,6 +97,15 @@ def build_sign_string(path, key, time_str, sign_order):
     return "".join(tokens[c] for c in sign_order)
 
 
+def encode_path(path):
+    """경로를 URL에 실리는 형태(세그먼트별 rawurlencode)로 인코딩한다.
+
+    입력이 한글 원문이든 이미 %XX로 인코딩된 형태든 같은 결과가 나오도록 먼저 디코딩한다.
+    서명 문자열과 URL이 같은 경로를 쓴다.
+    """
+    return quote(unquote(path), safe="/")
+
+
 def apply_time_offset(time_str, offset, hex_time):
     """time_str에 offset(초)을 더한 문자열을 반환. offset이 0이면 그대로 반환."""
     if offset == 0:
@@ -125,6 +134,7 @@ def generate_signed_url(
     uid_type="mac",
     sign_order="path-key-time",
     verbose=False,
+    raw_path=False,
 ):
     if hex_time:
         if isinstance(start_time, int):
@@ -138,6 +148,10 @@ def generate_signed_url(
 
     if not path.startswith("/"):
         path = "/" + path  # Make sure path always has '/'
+
+    # 기본은 인코딩된 경로로 서명한다. raw_path면 입력한 문자열 그대로 서명하고 출력한다.
+    if not raw_path:
+        path = encode_path(path)
 
     if verbose:
         print(
@@ -320,6 +334,12 @@ def main():
         help="hash parameter name for UTV mode (default: px-hash)",
     )
 
+    url_group.add_argument(
+        "--raw-path",
+        action="store_true",
+        help="sign and print the path exactly as given (default: percent-encode it like a web request)",
+    )
+
     mode_e_group = parser.add_argument_group("mode E")
     mode_e_group.add_argument(
         "--uid", default=None, help="custom UID (overrides --uid-type)"
@@ -380,6 +400,7 @@ def main():
         args.uid_type,
         args.sign_order,
         args.verbose,
+        args.raw_path,
     )
     print("Signed URL:", signed_url)
 
